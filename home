@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOWMON — Camisetas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f0e8;
+    --red: #e63022;
+    --yellow: #f5c400;
+    --gray: #1a1a1a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    cursor: crosshair;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 2.5rem;
+    z-index: 100;
+    mix-blend-mode: difference;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.15em;
+    color: var(--white);
+  }
+
+  .logo span { color: var(--red); }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+  }
+
+  nav ul li a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  nav ul li a:hover { color: var(--yellow); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 3rem 4rem 3rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 10vw, 9rem);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero-title .stroke {
+    -webkit-text-stroke: 2px var(--white);
+    color: transparent;
+  }
+
+  .hero-title .fill { color: var(--white); }
+  .hero-title .accent { color: var(--red); }
+
+  .hero-desc {
+    margin-top: 2rem;
+    font-size: 0.75rem;
+    line-height: 1.8;
+    max-width: 320px;
+    color: #999;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-cta {
+    margin-top: 2.5rem;
+    display: flex;
+    gap: 1rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    padding: 1rem 2.2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: crosshair;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary:hover {
+    background: var(--yellow);
+    color: var(--black);
+    transform: translate(-3px, -3px);
+    box-shadow: 3px 3px 0 var(--white);
+  }
+
+  .btn-secondary {
+    border: 1px solid #333;
+    color: var(--white);
+    padding: 1rem 2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: crosshair;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  .hero-right {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .tshirt-display {
+    position: relative;
+    width: 380px;
+    height: 420px;
+    animation: floatIn 1s 0.4s ease both;
+  }
+
+  /* SVG T-SHIRT */
+  .tshirt-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 30px 60px rgba(230,48,34,0.3));
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  .hero-number {
+    position: absolute;
+    right: 3rem;
+    bottom: 3rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 10rem;
+    color: transparent;
+    -webkit-text-stroke: 1px #222;
+    line-height: 1;
+    user-select: none;
+    animation: fadeUp 1s 0.5s ease both;
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    background: var(--red);
+    overflow: hidden;
+    padding: 0.8rem 0;
+    white-space: nowrap;
+  }
+
+  .marquee-track {
+    display: inline-flex;
+    animation: marquee 18s linear infinite;
+  }
+
+  .marquee-track span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    padding: 0 2rem;
+    color: var(--white);
+  }
+
+  .marquee-track span.sep { color: var(--yellow); }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* PRODUCTS */
+  .products {
+    padding: 6rem 3rem;
+    position: relative;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3rem;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .section-link {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    text-decoration: none;
+    border-bottom: 1px solid var(--yellow);
+    padding-bottom: 2px;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .product-card {
+    background: var(--gray);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+    cursor: crosshair;
+  }
+
+  .product-card:hover { transform: translateY(-6px); }
+
+  .product-card:hover .product-overlay { opacity: 1; }
+
+  .product-img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #111;
+    position: relative;
+  }
+
+  .card-tshirt { width: 70%; height: 70%; }
+
+  .product-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(230,48,34,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .overlay-btn {
+    background: var(--white);
+    color: var(--black);
+    border: none;
+    padding: 0.8rem 1.8rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: crosshair;
+    font-weight: 700;
+  }
+
+  .product-info {
+    padding: 1.2rem;
+    border-top: 1px solid #2a2a2a;
+  }
+
+  .product-name {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .product-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: var(--yellow);
+    letter-spacing: 0.05em;
+  }
+
+  .badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: var(--red);
+    color: var(--white);
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.6rem;
+    font-weight: 700;
+  }
+
+  /* ABOUT STRIP */
+  .about-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 50vh;
+  }
+
+  .about-left {
+    background: var(--yellow);
+    padding: 5rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .about-left .section-title { color: var(--black); }
+
+  .about-left p {
+    color: #333;
+    font-size: 0.75rem;
+    line-height: 1.9;
+    margin-top: 1.5rem;
+    max-width: 380px;
+  }
+
+  .about-left .btn-primary {
+    margin-top: 2rem;
+    align-self: flex-start;
+    background: var(--black);
+  }
+
+  .about-left .btn-primary:hover {
+    background: var(--red);
+    color: var(--white);
+    box-shadow: 3px 3px 0 var(--black);
+  }
+
+  .about-right {
+    background: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  .stat-item {
+    border-top: 2px solid #222;
+    padding-top: 1.5rem;
+  }
+
+  .stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: var(--white);
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+
+  .stat-number span { color: var(--red); }
+
+  .stat-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #666;
+    margin-top: 0.3rem;
+  }
+
+  /* NEWSLETTER */
+  .newsletter {
+    padding: 5rem 3rem;
+    border-top: 1px solid #1a1a1a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3rem;
+  }
+
+  .newsletter-text .section-title { font-size: 2.5rem; }
+  .newsletter-text p {
+    color: #666;
+    font-size: 0.7rem;
+    line-height: 1.7;
+    margin-top: 0.5rem;
+  }
+
+  .newsletter-form {
+    display: flex;
+    gap: 0;
+    flex: 1;
+    max-width: 420px;
+  }
+
+  .newsletter-form input {
+    flex: 1;
+    background: #111;
+    border: 1px solid #222;
+    border-right: none;
+    color: var(--white);
+    padding: 1rem 1.2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .newsletter-form input:focus { border-color: var(--red); }
+  .newsletter-form input::placeholder { color: #444; }
+
+  .newsletter-form button {
+    background: var(--red);
+    border: 1px solid var(--red);
+    color: var(--white);
+    padding: 1rem 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: crosshair;
+    transition: background 0.2s;
+  }
+
+  .newsletter-form button:hover { background: var(--yellow); border-color: var(--yellow); color: var(--black); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid #1a1a1a;
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  footer p {
+    font-size: 0.6rem;
+    color: #444;
+    letter-spacing: 0.15em;
+  }
+
+  footer .logo { font-size: 1.3rem; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatIn {
+    from { opacity: 0; transform: scale(0.8) rotate(-5deg); }
+    to { opacity: 1; transform: scale(1) rotate(0); }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .products-grid { grid-template-columns: 1fr 1fr; }
+    .about-strip { grid-template-columns: 1fr; }
+    .newsletter { flex-direction: column; align-items: flex-start; }
+    nav ul { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">SOW<span>MON</span></div>
+  <ul>
+    <li><a href="#">Coleção</a></li>
+    <li><a href="#">Sobre</a></li>
+    <li><a href="#">Lookbook</a></li>
+    <li><a href="#">Contato</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="tag">// Nova Coleção 2025</p>
+    <h1 class="hero-title">
+      <span class="fill">SOW</span><br>
+      <span class="stroke">MON</span><br>
+      <span class="accent">DROP</span>
+    </h1>
+    <p class="hero-desc">Camisetas que falam mais alto que as palavras. Design brutal, qualidade sem compromisso — feito para quem não passa despercebido.</p>
+    <div class="hero-cta">
+      <a href="#produtos" class="btn-primary">Ver Coleção</a>
+      <a href="#sobre" class="btn-secondary">Nossa História</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="tshirt-display">
+      <svg class="tshirt-svg" viewBox="0 0 400 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Shadow -->
+        <ellipse cx="200" cy="415" rx="120" ry="8" fill="rgba(230,48,34,0.15)"/>
+        <!-- Shirt body -->
+        <path d="M80 120 L10 180 L60 220 L80 200 L80 380 L320 380 L320 200 L340 220 L390 180 L320 120 L270 80 C260 120 240 140 200 140 C160 140 140 120 130 80 Z" fill="#1a1a1a" stroke="#333" stroke-width="2"/>
+        <!-- Collar detail -->
+        <path d="M130 80 C140 110 160 130 200 130 C240 130 260 110 270 80" fill="#111" stroke="#444" stroke-width="1.5"/>
+        <!-- Design on shirt: SOWMON -->
+        <text x="200" y="235" font-family="'Bebas Neue', sans-serif" font-size="38" fill="#f5c400" text-anchor="middle" letter-spacing="6">SOWMON</text>
+        <!-- Stripe decoration -->
+        <rect x="80" y="255" width="240" height="3" fill="#e63022" opacity="0.8"/>
+        <rect x="80" y="263" width="240" height="1" fill="#e63022" opacity="0.4"/>
+        <!-- Star/logo mark -->
+        <polygon points="200,285 207,305 228,305 212,318 218,338 200,326 182,338 188,318 172,305 193,305" fill="#e63022" opacity="0.9"/>
+        <!-- Sleeve highlights -->
+        <line x1="80" y1="130" x2="30" y2="185" stroke="#2a2a2a" stroke-width="1.5"/>
+        <line x1="320" y1="130" x2="370" y2="185" stroke="#2a2a2a" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="hero-number">01</div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>SOWMON STORE</span><span class="sep">✦</span>
+    <span>NOVA COLEÇÃO</span><span class="sep">✦</span>
+    <span>FRETE GRÁTIS ACIMA R$199</span><span class="sep">✦</span>
+    <span>FEITO NO BRASIL</span><span class="sep">✦</span>
+    <span>100% ALGODÃO</span><span class="sep">✦</span>
+    <span>SOWMON STORE</span><span class="sep">✦</span>
+    <span>NOVA COLEÇÃO</span><span class="sep">✦</span>
+    <span>FRETE GRÁTIS ACIMA R$199</span><span class="sep">✦</span>
+    <span>FEITO NO BRASIL</span><span class="sep">✦</span>
+    <span>100% ALGODÃO</span><span class="sep">✦</span>
+  </div>
+</div>
+
+<!-- PRODUTOS -->
+<section class="products" id="produtos">
+  <div class="section-header reveal">
+    <h2 class="section-title">Mais Vendidos</h2>
+    <a href="#" class="section-link">Ver todos →</a>
+  </div>
+
+  <div class="products-grid">
+
+    <!-- Card 1 -->
+    <div class="product-card reveal">
+      <div class="product-img">
+        <span class="badge">Novo</span>
+        <svg class="card-tshirt" viewBox="0 0 300 320" fill="none">
+          <path d="M60 90 L8 135 L45 165 L60 150 L60 285 L240 285 L240 150 L255 165 L292 135 L240 90 L200 60 C192 90 178 105 150 105 C122 105 108 90 100 60 Z" fill="#0a0a0a" stroke="#2a2a2a" stroke-width="1.5"/>
+          <text x="150" y="175" font-family="'Bebas Neue', sans-serif" font-size="30" fill="#e63022" text-anchor="middle" letter-spacing="4">SOW</text>
+          <text x="150" y="205" font-family="'Bebas Neue', sans-serif" font-size="30" fill="#f5f0e8" text-anchor="middle" letter-spacing="4">MON</text>
+        </svg>
+        <div class="product-overlay">
+          <button class="overlay-btn">Adicionar ao Carrinho</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <p class="product-name">Camiseta Classic Logo</p>
+        <p class="product-price">R$ 129<span style="font-size:1rem;color:#666">,90</span></p>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="product-card reveal" style="transition-delay:0.1s">
+      <div class="product-img" style="background:#111;">
+        <span class="badge" style="background:var(--yellow);color:var(--black)">Destaque</span>
+        <svg class="card-tshirt" viewBox="0 0 300 320" fill="none">
+          <path d="M60 90 L8 135 L45 165 L60 150 L60 285 L240 285 L240 150 L255 165 L292 135 L240 90 L200 60 C192 90 178 105 150 105 C122 105 108 90 100 60 Z" fill="#1a1a1a" stroke="#333" stroke-width="1.5"/>
+          <rect x="60" y="150" width="180" height="2" fill="#f5c400"/>
+          <text x="150" y="190" font-family="'Bebas Neue', sans-serif" font-size="22" fill="#f5c400" text-anchor="middle" letter-spacing="6">SOWMON</text>
+          <text x="150" y="215" font-family="'Space Mono', monospace" font-size="9" fill="#666" text-anchor="middle">EST. 2024</text>
+          <rect x="60" y="225" width="180" height="2" fill="#f5c400"/>
+        </svg>
+        <div class="product-overlay">
+          <button class="overlay-btn">Adicionar ao Carrinho</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <p class="product-name">Camiseta Gold Edition</p>
+        <p class="product-price">R$ 149<span style="font-size:1rem;color:#666">,90</span></p>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="product-card reveal" style="transition-delay:0.2s">
+      <div class="product-img" style="background:#0d0d0d;">
+        <svg class="card-tshirt" viewBox="0 0 300 320" fill="none">
+          <path d="M60 90 L8 135 L45 165 L60 150 L60 285 L240 285 L240 150 L255 165 L292 135 L240 90 L200 60 C192 90 178 105 150 105 C122 105 108 90 100 60 Z" fill="#f5f0e8" stroke="#ddd" stroke-width="1.5"/>
+          <text x="150" y="185" font-family="'Bebas Neue', sans-serif" font-size="34" fill="#0a0a0a" text-anchor="middle" letter-spacing="3">SOWMON</text>
+          <polygon points="150,210 157,228 176,228 162,239 167,257 150,247 133,257 138,239 124,228 143,228" fill="#e63022"/>
+        </svg>
+        <div class="product-overlay">
+          <button class="overlay-btn">Adicionar ao Carrinho</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <p class="product-name">Camiseta Branca Star</p>
+        <p class="product-price">R$ 119<span style="font-size:1rem;color:#666">,90</span></p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ABOUT STRIP -->
+<section class="about-strip" id="sobre">
+  <div class="about-left reveal">
+    <h2 class="section-title">Sobre a<br>SOWMON</h2>
+    <p>Nascida da rua, moldada pela atitude. A Sowmon nasceu para quem usa roupa como expressão — não como moda. Cada peça é desenhada com intenção, produzida com cuidado e lançada para durar.</p>
+    <a href="#" class="btn-primary">Nossa História</a>
+  </div>
+  <div class="about-right">
+    <div class="stats-grid">
+      <div class="stat-item reveal">
+        <p class="stat-number">2<span>K</span><span style="color:#666;font-size:2rem">+</span></p>
+        <p class="stat-label">Clientes Satisfeitos</p>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.1s">
+        <p class="stat-number">48<span style="color:#666;font-size:2rem">h</span></p>
+        <p class="stat-label">Entrega Express</p>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.2s">
+        <p class="stat-number">100<span>%</span></p>
+        <p class="stat-label">Algodão Premium</p>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.3s">
+        <p class="stat-number">30<span style="color:#666;font-size:2rem">d</span></p>
+        <p class="stat-label">Troca Garantida</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div class="newsletter-text reveal">
+    <h2 class="section-title">Fique por<br>Dentro</h2>
+    <p>Novos drops antes de todo mundo.<br>Sem spam. Só o essencial.</p>
+  </div>
+  <div class="newsletter-form reveal">
+    <input type="email" placeholder="seu@email.com">
+    <button>Entrar</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">SOW<span style="color:var(--red)">MON</span></div>
+  <p>© 2025 SOWMON — Todos os direitos reservados</p>
+  <p>Feito com ✦ no Brasil</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Add to cart feedback
+  document.querySelectorAll('.overlay-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const original = this.textContent;
+      this.textContent = 'Adicionado ✓';
+      this.style.background = '#0a0a0a';
+      setTimeout(() => {
+        this.textContent = original;
+        this.style.background = '';
+      }, 1500);
+    });
+  });
+
+  // Newsletter submit
+  document.querySelector('.newsletter-form button').addEventListener('click', function() {
+    const input = document.querySelector('.newsletter-form input');
+    if (input.value.includes('@')) {
+      this.textContent = 'Inscrito ✓';
+      input.value = '';
+      setTimeout(() => this.textContent = 'Entrar', 2000);
+    } else {
+      input.style.borderColor = '#e63022';
+      setTimeout(() => input.style.borderColor = '', 1000);
+    }
+  });
+</script>
+
+</body>
+</html>
